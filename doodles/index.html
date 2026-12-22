@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"layer","type":"enum","label":"Layer","default":"both","options":[{"value":"back","label":"Back (behind the people)"},{"value":"front","label":"Front (over everything)"},{"value":"both","label":"Both, for preview"}]}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Doodles</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/js/beats.js"></script>
+    <script src="assets/js/ink.js"></script>
+    <script src="assets/js/rig.js"></script>
+    <script src="assets/js/story.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #root canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #back { z-index: 1; }
+      #front { z-index: 2; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="87.1" data-fps="30" data-width="1920" data-height="1080">
+      <canvas id="back" width="1920" height="1080" data-layout-ignore></canvas>
+      <canvas id="front" width="1920" height="1080" data-layout-ignore></canvas>
+    </div>
+    <script>
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const layer = vars.layer || "both";
+      const cvs = ["back", "front"].filter((l) => layer === "both" || layer === l).map((l) => [l, document.getElementById(l).getContext("2d")]);
+      const clock = { t: 0 };
+      const paint = () => cvs.forEach(([l, c]) => window.Story.drawLayer(c, l, clock.t));
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: 87.1, duration: 87.1, ease: "none", onUpdate: paint }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      paint();
+    </script>
+  </body>
+</html>
