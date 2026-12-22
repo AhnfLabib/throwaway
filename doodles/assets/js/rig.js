@@ -78,7 +78,7 @@
       for (let i = 0; i < 4; i++) ink(line(-1, 12 + i * i * 5, -2, 17 + i * i * 6 + i * 3), { w: 3 + i * 2, col: C.bone, taper: 0 });
     } else { ink(sp([[-24, 8], [-42, -26], [-30, -66], [2, -78], [34, -64], [42, -24], [24, 10]]), { w: 7, dash: [16, 13], taper: 0 }); ink(sp([[-74, 66], [-60, 34], [-22, 20], [24, 20], [60, 36], [74, 66]]), { w: 7, dash: [16, 13], taper: 0 }); hatch(wn, { cov: 0.3, x: 1, o: [0, 1], col: C.indigo }); }
     c.restore(); ink(wn, { w: 6, seed: 35, o: [0.3, 1] }); if (extra) extra(); c.restore();
-    if (burn > 0 && burn < 1) { const e = finish(Array.from({ length: 25 }, (_, i) => [-97 + (194 * i) / 24, y((-97 + (194 * i) / 24 + 140) / 280)]).flat(), false); ink(e, { w: 20, seed: 4 }); ink(e, { w: 8, col: C.ember, seed: 5 }); for (let i = 0; i < 5; i++) { const q = ptAt(e, 0.1 + i * 0.2); at(q[0], q[1], { s: 0.42 + 0.3 * hash(i) }, () => flame(i + 3)); } }
+    if (burn > 0 && burn < 0.86) { const die = clamp((0.86 - burn) * 8), e = finish(Array.from({ length: 25 }, (_, i) => [-97 + (194 * i) / 24, y((-97 + (194 * i) / 24 + 140) / 280)]).flat(), false); ink(e, { w: 20 * die, seed: 4 }); ink(e, { w: 8 * die, col: C.ember, seed: 5 }); for (let i = 0; i < 5; i++) { const q = ptAt(e, 0.1 + i * 0.2); at(q[0], q[1], { s: Math.min(0.42 + 0.3 * hash(i), (q[1] + 112) / 125) * die }, () => flame(i + 3)); } }
   }
   const bolt = (len, seed) => S("bolt" + len + seed, () => poly(Array.from({ length: 9 }, (_, i) => [i % 2 ? 26 * (0.5 + hash(seed + i)) : -22 * hash(seed + i * 3), (i * len) / 8]), false));
 

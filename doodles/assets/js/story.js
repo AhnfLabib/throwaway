@@ -51,7 +51,7 @@
     });
     for (const b of [10.82, 11.331]) if (within(t, b, b + 0.42)) { const p = (t - b) / 0.42; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = -0.75 + i * 0.42, r0 = 215 + 40 * E.out(p), l = 34 + 34 * hash(i); ink(line(PH[0] + s * Math.cos(a) * r0 * 0.86, PH[1] - 60 + Math.sin(a) * r0, PH[0] + s * Math.cos(a) * (r0 + l) * 0.86, PH[1] - 60 + Math.sin(a) * (r0 + l)), { w: 11, vis: [E.in(p), E.out(clamp(p * 2.4))], seed: i, col: i % 2 ? C.ember : C.ink }); } }
     [12.376, 12.887, 13.398].forEach((b, k) => { const p = prog(t, b, b + 0.6); if (p > 0 && p < 1) for (let i = 0; i < 3; i++) { const y = 60 + k * 30 + i * 17; ink(line(1460 + i * 14, y, 1560 + i * 22, y - 2), { w: 8, vis: [E.in(p), E.out(clamp(p * 2.5))], seed: i + k }); } });
-    if (t >= 13.95) { const far = sp([[1130, 470], [1010, 330], [900, 200], [760, 230], [560, 330]]), near = Rg.coil(base[0], PH[1] + 62 * PS, end[0], Math.min(end[1], 600), 13, 13, 46); rope(morph(near, far, E.io(prog(t, 13.95, 14.35)), 280), { w: 7, vis: [E.io(prog(t, 14.3, 15.0)), 1] }); }
+    if (t >= 13.95) { const far = sp([[1130, 520], [1060, 585], [980, 610], [860, 605], [700, 600]]), near = Rg.coil(base[0], PH[1] + 62 * PS, end[0], Math.min(end[1], 600), 13, 13, 46); rope(morph(near, far, E.io(prog(t, 13.95, 14.35)), 280), { w: 7, vis: [E.io(prog(t, 14.3, 15.0)), 1] }); }
   }
 
   /* ---------- 14.6-20.4  the voice ---------- */
@@ -92,7 +92,7 @@
   const scratch = (k) => S("scratch" + k, () => sp(Array.from({ length: 34 }, (_, i) => { const u = i / 33, sd = i % 2 ? 1 : -1, w = 78 * (0.62 + 0.6 * hash(i * 3 + k * 50)); return [sd * w * (k === 1 ? 1 : 0.8) + 16 * noise(i, k), lerp(-78, 58, k === 1 ? u : 1 - u) + sd * (k === 1 ? -20 : 26) + 12 * noise(i * 1.7, k + 4), 1]; })));
   function scPortrait(t) {
     if (!within(t, 28.4, 33.6)) return;
-    const s = 1.95 * E.el(prog(t, 28.45, 29.15)), J = kick(t, [30.093, 30.604, 31.092], 9, 34), tear = E.io(prog(t, 31.55, 32.0)), drop = t > 31.95 ? 1500 * Math.pow(t - 31.95, 2) : 0, rot = 0.05 + 0.03 * J;
+    const s = 1.95 * kf(t, [[28.4, 0], [28.8, 1.05, "out"], [28.95, 1]]), J = kick(t, [30.093, 30.604, 31.092], 9, 34), tear = E.io(prog(t, 31.55, 32.0)), drop = t > 31.95 ? 1500 * Math.pow(t - 31.95, 2) : 0, rot = 0.05 + 0.03 * J;
     if (drop < 700) clipRail(() => { for (const sd of [-1, 1]) { const c = G.ctx; at(CX + sd * tear * 62, 304 + drop * (sd > 0 ? 1.15 : 1), { s, r: rot + sd * tear * 0.16 + sd * drop * 0.0008 }, () => { c.save(); if (t > 31.5) { c.beginPath(); const z = (i) => (i % 2 ? 7 : -7) + 8 * noise(i, 3) - 26 + i * 4; c.moveTo(sd * 220, -160); for (let i = 0; i <= 13; i++) c.lineTo(z(i), -160 + i * 25); c.lineTo(sd * 220, 165); c.closePath(); c.clip(); } Rg.photo(3); c.restore(); if (t > 31.5) ink(finish(Array.from({ length: 10 }, (_, i) => [(i % 2 ? 7 : -7) + 8 * noise(i + 1.2, 3) - 22 + i * 4, -106 + i * 25]).flat(), false), { w: 5, col: C.bone, seed: 2 }); }); if (t <= 31.5) break; } });
     /* the pen loses its temper */
     const v = kf(t, [[28.9, 0], [30.0, 0.42, "lin"], [30.093, 0.45], [30.5, 0.8], [31.1, 1]]), coil = E.io(prog(t, 32.0, 33.0)), boom = prog(t, 33.05, 33.4);
@@ -113,18 +113,20 @@
   const vineL = () => S("vineL", () => sp([[-20, 640], [70, 540], [40, 400], [110, 280], [150, 180], [270, 120], [410, 70], [570, 92], [740, 58], [900, 104], [985, 190], [960, 270]]));
   const vineF = () => S("vineF", () => sp([[985, 1100], [950, 1000], [1030, 910], [975, 810], [1030, 730], [1100, 676]]));
   function vine(path, r, u, n, seed, t) {
-    if (r <= u) return; ink(path, { w: 23, vis: [u, r], seed, even: 1, taper: 0.5, col: C.bone });
-    for (let i = 1; i < n; i++) { const q = i / n; if (q > r) break; const g = E.el(clamp((r - q) * 5)) * clamp((q - u) * 12); if (g <= 0) continue; const p = ptAt(path, q), sd = i % 2 ? 1 : -1; if (i % 3 === 0) at(p[0], p[1], { r: p[2] + sd * (0.95 + 0.12 * Math.sin(t * 3 + i) + 0.2 * thump(t, 5)), s: g * (0.8 + 0.35 * hash(i + seed)) }, () => Rg.leaf(i % 2)); else at(p[0] - Math.sin(p[2]) * 4 * -sd, p[1] - Math.cos(p[2]) * 4 * sd, { r: p[2] + (sd > 0 ? 0.25 : Math.PI + 0.25), s: g }, Rg.thorn); }
-    ink(path, { w: 14, vis: [u, r], seed, taper: 0.5 });
+    const thin = clamp((1 - u) * 5), bare = 1 - E.io(prog(t, 40.6, 41.05)); /* everything on the stem is gone well before the stem */
+    if (r <= u || thin < 0.12) return; ink(path, { w: 23 * thin, vis: [u, r], seed, even: 1, taper: 0.5, col: C.bone });
+    for (let i = 1; i < n; i++) { const q = i / n; if (q > r) break; const g = E.el(clamp((r - q) * 5)) * clamp((q - u) * 12) * bare; if (g <= 0.02) continue; const p = ptAt(path, q), sd = i % 2 ? 1 : -1; if (i % 3 === 0) at(p[0], p[1], { r: p[2] + sd * (0.95 + 0.12 * Math.sin(t * 3 + i) + 0.2 * thump(t, 5)), s: g * (0.8 + 0.35 * hash(i + seed)) }, () => Rg.leaf(i % 2)); else at(p[0] - Math.sin(p[2]) * 4 * -sd, p[1] - Math.cos(p[2]) * 4 * sd, { r: p[2] + (sd > 0 ? 0.25 : Math.PI + 0.25), s: g }, Rg.thorn); }
+    ink(path, { w: 14 * thin, vis: [u, r], seed, taper: 0.5 });
   }
   const vinesOut = (t) => E.io(prog(t, 40.6, 41.9));
   function scBreak(t) {
     if (!within(t, 33.1, 44.2)) return; const u = vinesOut(t);
     vine(vineR(), clamp(prog(t, 33.9, 38.3)), u, 34, 3, t); vine(vineL(), clamp(prog(t, 34.4, 38.4)), u, 34, 8, t);
-    FL.forEach((f, i) => { const off = 40.7 + (i % 9) * 0.1, g = t < off ? E.el(prog(t, f[4], f[4] + 0.75)) : pop(t, 0, off); if (t < f[4] || g <= 0) return; const b = thump(t, 6); at(f[0], f[1], { s: f[3] * (1 + 0.12 * b), r: 0.2 * Math.sin(t * 2.4 + i) + (i % 2 ? 0.16 : -0.16) * b }, () => Rg.flower(f[2], g)); });
-    petals(t, 40.75, FL, 30);
+    FL.forEach((f, i) => { const off = 40.7 + (i % 9) * 0.05, g = t < off ? E.el(prog(t, f[4], f[4] + 0.75)) : pop(t, 0, off); if (t < f[4] || g <= 0) return; const b = thump(t, 6); at(f[0], f[1], { s: f[3] * (1 + 0.12 * b), r: 0.2 * Math.sin(t * 2.4 + i) + (i % 2 ? 0.16 : -0.16) * b }, () => Rg.flower(f[2], g)); });
+    petals(t, 40.6, FL);
   }
-  function petals(t, t0, src, n, slow = 1) { for (let i = 0; i < n; i++) { const f = src[i % src.length], s0 = t0 + (i % 9) * 0.1 * slow + hash(i) * 0.3 * slow, d = (t - s0) / slow; if (d < 0 || d > 2.2) continue; const x = f[0] + (hash(i * 3) - 0.5) * 70 + 44 * Math.sin(d * 3.6 + i), y = f[1] + 60 * d + 95 * d * d, s = clamp((2.2 - d) * 3) * 0.62; clipRail(() => at(x, y, { s, r: Math.sin(d * 3 + i) * 1.6 + i, sy: 0.4 + 0.6 * Math.abs(Math.cos(d * 4 + i)) }, () => { const p = Rg.ragged(84, 17, i % 4); fill(p, [C.ember, C.bone, C.ink, C.indigo][f[2]], { slip: 0.5, o: [0, 1] }); if (f[2] === 2) ink(p, { w: 16, col: C.bone, taper: 0 }); ink(p, { w: 8 }); })); } }
+  /* one petal per bloom, shrinking to nothing in half a second */
+  function petals(t, t0, src) { src.forEach((f, i) => { const d = t - t0 - (i % 9) * 0.05 - hash(i) * 0.1; if (d < 0 || d > 0.5) return; const s = clamp((0.5 - d) * 3) * 0.6; clipRail(() => at(f[0] + (hash(i * 3) - 0.5) * 40, f[1] + 60 * d + 260 * d * d, { s, r: i + d * 2 }, () => { const p = Rg.ragged(84, 17, i % 4); fill(p, [C.ember, C.bone, C.ink, C.indigo][f[2]], { slip: 0.5, o: [0, 1] }); if (f[2] === 2) ink(p, { w: 16, col: C.bone, taper: 0 }); ink(p, { w: 8 }); })); }); }
   const NCOL = [C.ink, C.ember, C.ink, C.mustard];
   function flyNote(t, land, x1, y1, kind, col, seed, dur = 1.35, s1 = 1.15) {
     const p = prog(t, land - dur, land); if (p <= 0 || p >= 1) return;
@@ -138,32 +140,36 @@
   }
 
   /* ---------- 41.6-50  the tower, the bell, the burning ---------- */
-  const TX = 1262;
+  const TX = 1284, STRIKE = [45.883, 46.37, 46.881];
   const bellAng = (t) => { const b = beat(t); return 0.52 * Math.cos(Math.PI * (b.i + b.p)) * kf(t, [[42.2, 0], [42.9, 1], [50.4, 1]]); };
   function scTower(t) {
     if (!within(t, 41.4, 50.35)) return;
     const y = kf(t, [[41.5, 760], [42.45, 0, "back"], [49.45, 0], [49.62, 14, "out"], [50.3, -780, "in"]]), a = bellAng(t), lean = a * 0.03;
     /* rings go out on every stroke, one side then the other */
-    for (let i = 0; i < B.length; i++) { const b0 = B[i]; if (b0 < 42.4 || b0 > 49 || t < b0 || t > b0 + 1.2) continue; const p = (t - b0) / 1.2; for (let k = 0; k < 2; k++) { const r = 130 + 330 * E.out(clamp(p * 1.05 - k * 0.09)); if (p * 1.05 - k * 0.09 <= 0) continue; for (const s of [-1, 1]) { const arc = fnPath((u) => { const an = (u - 0.5) * 1.5; return [TX + s * Math.cos(an) * r, 408 + y - 60 + Math.sin(an) * r]; }, 50); ink(arc, { w: (k ? 7 : 13) * (1 - p * 0.5), col: i % 2 ? C.ember : C.ink, vis: [0.5 * E.in(p), 1 - 0.5 * E.in(p)], seed: i + k, taper: 0.8 }); } } }
-    clipRail(() => at(TX, rail(TX) + y, { s: 0.93, r: lean }, () => { reveal(prog(t, 41.5, 42.5), 0, () => Rg.tower(a)); }));    /* the stroke that throws sparks */
-    for (const b0 of [45.883, 46.37, 46.881]) { burst(TX + 66 * (b0 === 46.37 ? -1 : 1), 440, t, b0, 13, 10, 90, 46, C.ember, 10, 0.4); }
+    for (let i = 0; i < B.length; i++) { const b0 = B[i]; if (b0 < 42.4 || b0 > 49 || t < b0 || t > b0 + 1.2) continue; const p = (t - b0) / 1.2; for (let k = 0; k < 2; k++) { const r = 178 + 290 * E.out(clamp(p * 1.05 - k * 0.09)); if (p * 1.05 - k * 0.09 <= 0) continue; for (const s of [-1, 1]) { const arc = fnPath((u) => { const an = (u - 0.5) * 1.5; return [TX + s * Math.cos(an) * r, 408 + y - 60 + Math.sin(an) * r]; }, 50); ink(arc, { w: (k ? 7 : 13) * (1 - p * 0.5), col: i % 2 ? (b0 > 46.5 ? C.indigo : C.ember) : C.ink, vis: [0.5 * E.in(p), 1 - 0.5 * E.in(p)], seed: i + k, taper: 0.8 }); } } }
+    clipRail(() => at(TX, rail(TX) + y, { s: 0.93, r: lean }, () => { reveal(prog(t, 41.5, 42.5), 0, () => Rg.tower(a)); }));
   }
   /* sparks: from the strike down to the edge of the wall */
   function sparks(t, layer) {
-    if (layer === "back" && within(t, 45.8, 48.6)) for (let i = 0; i < 34; i++) { const t0 = [45.883, 46.37, 46.881][i % 3] + hash(i) * 0.06, d = t - t0; if (d < 0 || d > 1.0) continue; const vx = (hash(i * 5) - 0.5) * 620, x = (d0) => TX + vx * d0, y = (d0) => 440 - (120 + 260 * hash(i + 4)) * d0 + 900 * d0 * d0; clipRail(() => ink(line(x(d - 0.05), y(d - 0.05), x(d), y(d)), { w: 11, col: i % 3 ? C.ember : C.mustard, seed: i })); }
-    if (within(t, 47.2, 61.5)) { const n = layer === "back" ? 26 : 10, k0 = kf(t, [[47.2, 0], [48.5, 1], [51, 1], [52.5, 0.25], [58, 0.3], [59, 1], [61.3, 0]]); for (let i = 0; i < n; i++) { if (i / n > k0) continue; const per = 1.7 + hash(i), p = ((t + hash(i * 3) * 9) / per) % 1, x0 = layer === "back" ? 1095 + hash(i * 7) * 640 : 915 + hash(i * 7) * 160, y0 = layer === "back" ? 660 : 1080, x = x0 + 40 * Math.sin(p * 7 + i), y = y0 - p * (layer === "back" ? 640 : 400); if (layer === "front" && x > 1090) continue; at(x, y, { s: (1 - p) * (0.6 + hash(i)), r: p * 9 + i }, () => { dot(0, 0, 11, 7, C.ink); dot(0, 0, 7.5, 4.5, i % 3 ? C.ember : C.mustard); }); } }
+    if (layer === "back" && within(t, 45.8, 48.6)) {
+      /* struck off the bell, but only ever seen outside the tower, flying away from it */
+      for (let i = 0; i < 34; i++) { const t0 = STRIKE[i % 3] + hash(i) * 0.06, d = t - t0; if (d < 0 || d > 1.0) continue; const sd = hash(i * 5) < 0.5 ? -1 : 1, vx = sd * (70 + 330 * hash(i * 9 + 1)), x = (d0) => TX + sd * 172 + vx * d0, y = (d0) => 430 - (120 + 260 * hash(i + 4)) * d0 + 900 * d0 * d0; clipRail(() => ink(line(x(d - 0.05), y(d - 0.05), x(d), y(d)), { w: 11, col: i % 3 ? C.ember : C.mustard, seed: i })); }
+      for (const b0 of STRIKE) { const p = prog(t, b0, b0 + 0.4); if (p > 0 && p < 1) for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { const an = (i - 2) * 0.3, r0 = 180 + 60 * E.out(p), l = 30 + 34 * hash(i + 2); ink(line(TX + sd * Math.cos(an) * r0, 420 + Math.sin(an) * r0, TX + sd * Math.cos(an) * (r0 + l), 420 + Math.sin(an) * (r0 + l)), { w: 10, col: C.ember, vis: [E.in(p), E.out(clamp(p * 2.4))], seed: i }); } }
+    }
+    if (within(t, 47.2, 61.5)) { const n = layer === "back" ? 26 : 10, k0 = kf(t, [[47.2, 0], [48.5, 1], [51, 1], [52.5, 0.25], [58, 0.3], [59, 1], [61.3, 0]]); for (let i = 0; i < n; i++) { if (i / n > k0) continue; const per = 1.7 + hash(i), p = ((t + hash(i * 3) * 9) / per) % 1, x0 = layer === "back" ? 1095 + hash(i * 7) * 640 : 915 + hash(i * 7) * 160, y0 = layer === "back" ? 660 : 1080, x = x0 + 40 * Math.sin(p * 7 + i), y = y0 - p * (layer === "back" ? 640 : 400); if (layer === "front" && x > 1090) continue; const keep = layer === "back" ? Math.max(prog(t, 50.3, 50.7), clamp((Math.abs(x - TX) - 195) / 30)) : 1; if (keep <= 0) continue; at(x, y, { s: keep * (1 - p) * (0.6 + hash(i)), r: p * 9 + i }, () => { dot(0, 0, 11, 7, C.ink); dot(0, 0, 7.5, 4.5, i % 3 ? C.ember : C.mustard); }); } }
   }
+  const FOOT0 = [[1066, 0.95], [1092, 0.7], [1510, 0.9]]; /* while the tower stands: bare wall between it and any flame */
   const FOOT = [1092, 1118, 1436, 1484, 1530, 1580, 1632, 1690]; /* either side of the tower, never on it */
   function scFire(t) { /* along the foot of the wall, up its edge, along the top */
     const lev = kf(t, [[47.2, 0], [48.6, 1], [50.4, 1], [51.4, 0.42], [57.8, 0.42], [58.4, 0.95], [59.6, 0.95], [60.5, 0]]); if (!within(t, 47.2, 60.6) || lev <= 0) return;
-    const run = E.sine(prog(t, 47.3, 48.5)), climb = E.sine(prog(t, 48.2, 49.9)) * (1 - E.io(prog(t, 50.4, 51.6)));
+    const run = E.sine(prog(t, 47.3, 48.5)), free = E.io(prog(t, 50.25, 50.6)), climb = kf(t, [[48.2, 0], [49.5, 0.5], [50.15, 0.62], [50.6, 1, "out"]]) * (1 - E.io(prog(t, 50.6, 51.6)));
     clipRail(() => {
       /* one sheet of fire climbing the corner of the wall, drawn as three nested tongues-shapes */
       if (climb > 0.03) { const H = 640 * climb, n = Math.max(3, Math.round(9 * climb)), base = 690, b = G.boil;
-        [[C.ember, 1, 118], [C.mustard, 0.62, 66], [C.bone, 0.3, 30]].forEach(([col, w, reach], z) => { const pts = [[1062, base, 1], [1078, base - H * 0.5], [1082 + 10 * noise(b, 3), base - H * (1 - z * 0.12), 1]];
+        [[C.ember, 1, 118], [C.mustard, 0.62, 66], [C.bone, 0.3, 30]].forEach(([col, w, reach0], z) => { const reach = reach0 * lerp(0.24, 1, free), pts = [[1062, base, 1], [1078, base - H * 0.5], [1082 + 10 * noise(b, 3), base - H * (1 - z * 0.12), 1]];
           for (let i = 0; i < n; i++) { const u = 1 - i / n, y = base - H * (1 - z * 0.14) * u, taper = 0.35 + 0.65 * (1 - u), l = reach * taper * (0.7 + 0.7 * hash(i * 7 + (b % 4) * 3)); if (i) pts.push([1090 + l, y - 34 - 30 * hash(i + (b % 5)), 1]); pts.push([1090 + l * 0.72 * w, y + H / n * 0.42], [1092 + l * 0.2, y + H / n * 0.72]); }
-          pts.push([1100 + reach, base, 1]); const p = sp(pts, true); fill(p, col, { o: [0, 1], slip: z ? 0.3 : 0.8 }); if (!z) { hatch(p, { col: C.ink, cov: 0.3, gap: 12, o: [0, 1], dir: [-1, 0.2] }); ink(p, { w: 9, seed: 4 }); } }); }
-      for (let i = 7; i >= 0; i--) { const q = i / 7, fx = FOOT[i]; if (q > run) continue; at(fx, rail(fx) + 14, { s: E.el(clamp((run - q) * 4 + 0.05)) * lev * 1.25 * (0.8 + 0.7 * hash(i + 2)) }, () => Rg.flame(i)); }
+          pts.push([lerp(1092, 1100, free) + reach, base, 1]); const p = sp(pts, true); fill(p, col, { o: [0, 1], slip: z ? 0.3 : 0.8 }); if (!z) { hatch(p, { col: C.ink, cov: 0.3, gap: 12, o: [0, 1], dir: [-1, 0.2] }); ink(p, { w: 9, seed: 4 }); } }); }
+      for (let i = 7; i >= 0; i--) { const q = i / 7, f0 = FOOT0[i], fx = f0 && free < 1 ? lerp(f0[0], FOOT[i], free) : FOOT[i], fs = 1.25 * (0.8 + 0.7 * hash(i + 2)); if (q > run) continue; at(fx, rail(fx) + 14, { s: E.el(clamp((run - q) * 4 + 0.05)) * lev * (f0 && free < 1 ? lerp(f0[1], fs, free) : fs) }, () => Rg.flame(i)); }
     }, -1);
   }
 
@@ -173,20 +179,21 @@
     if (!within(t, 50.8, 61)) return;
     const x = kf(t, [[51.0, 1262], [53.7, 1262], [54.3, 1340, "in"]]), y = kf(t, [[50.9, -220], [51.2, 300, "in"], [53.5, 292], [53.65, 270, "out"], [54.3, 900, "in"]]), J = kick(t, [51.2, 51.734, 52.222, 52.733, 53.243], 9, 26), turn = kf(t, [[51.2, 0], [52.2, 2.5, "in"], [54, 17, "lin"]]);
     const loops = fnPath((u) => { const a = u * TAU * 3.4 - 0.5, g = E.out(u); return [1262 + 70 * (1 - g) + Math.sin(a) * 210 * g * (1 - 0.25 * u) - 30 * u, 408 + 160 * Math.sin(u * 2.6) + Math.cos(a) * 74 * g]; }, 220), pull = E.io(prog(t, 53.55, 54.2));
-    if (t > 52.1) clipRail(() => rope(pull < 1 ? morph(loops, tapeLine(), pull, 240) : tapeLine(), { w: 11, col: "#3a2622", vis: [E.io(prog(t, 59.9, 60.5)), E.sine(prog(t, 52.2, 53.5))] }));
+    const lineOff = E.io(prog(t, 60.0, 60.55));
+    if (t > 52.1) clipRail(() => rope(pull < 1 ? morph(loops, tapeLine(), pull, 240) : tapeLine(), { w: 11, col: "#3a2622", vis: [lineOff, E.sine(prog(t, 52.2, 53.5))] }));
     if (t < 54.4) clipRail(() => at(x, y, { s: 0.94, sx: 1 + 0.07 * J, sy: 1 - 0.09 * J, r: 0.06 * J - 0.05 + (t > 53.65 ? (t - 53.65) * 1.6 : 0) }, () => Rg.cassette(turn)));
     const ON = [54.219, 55.728, 57.307], OUT = [55.45, 57.0, 58.33], BURN = [58.33, 58.77, 59.234];
     clipRail(() => [0, 1, 2].sort((a, b) => within(t, ON[a], OUT[a] + 0.4) - within(t, ON[b], OUT[b] + 0.4)).forEach((i) => {
-      if (t < ON[i]) return; const g = 1 - E.io(prog(t, OUT[i], OUT[i] + 0.45)), w = 0.05 * Math.sin(t * 2.6 + i * 1.9) + 0.05 * thump(t, 5) * (i % 2 ? 1 : -1), s = lerp(1.0, 1.86, g) * E.el(prog(t, ON[i], ON[i] + 0.6)), bn = E.sine(prog(t, BURN[i], BURN[i] + 1.25)); if (bn >= 1) return;
+      if (t < ON[i]) return; const g = 1 - E.io(prog(t, OUT[i], OUT[i] + 0.45)), w = 0.05 * Math.sin(t * 2.6 + i * 1.9) + 0.05 * thump(t, 5) * (i % 2 ? 1 : -1), s = lerp(1.0, 1.86, g) * E.el(prog(t, ON[i], ON[i] + 0.6)), bn = E.sine(prog(t, BURN[i], BURN[i] + 1.25)), pin = clamp(((PX[i] - 1062) / 748 - lineOff) * 9); if (pin <= 0) return;
       const px = lerp(PX[i], 1262, g), py = lerp(lineY(PX[i]) + 118, 300, g) - 46 * Math.sin(g * Math.PI), r = lerp(w, 0.05 * (i - 1) + 0.02 * Math.sin(t * 3), g) - (1 - prog(t, ON[i], ON[i] + 0.25)) * 0.5;
-      at(px, py - 118 * s, { r }, () => at(0, 118 * s, { s }, () => { Rg.photo(i, bn); if (g < 0.5) { const pg = S("peg", () => poly([[-10, -134], [10, -134], [11, -92], [-11, -92]])); fill(pg, C.ember, { slip: 0.3, o: [0, 1] }); ink(pg, { w: 6 }); } }));
+      at(px, py - 118 * s, { r }, () => at(0, 118 * s, { s }, () => { if (bn < 0.86) Rg.photo(i, bn); if (g < 0.5) at(0, -134, { s: pin }, () => at(0, 134, {}, () => { const pg = S("peg", () => poly([[-10, -134], [10, -134], [11, -92], [-11, -92]])); fill(pg, C.ember, { slip: 0.3, o: [0, 1] }); ink(pg, { w: 6 }); })); }));
     }));
   }
 
   /* ---------- 60-64  signs ---------- */
   const SG = [[60.186, 128, -1, 0], [60.72, 236, 1, 1], [61.231, 344, -1, 2], [61.742, 452, 1, 3]];
   function scSigns(t) {
-    if (!within(t, 59.7, 63.9)) return; const X = 1256, up = kf(t, [[59.75, 720], [60.1, 0, "back"], [63.1, 0], [63.7, 760, "in"]]), J = kick(t, SG.map((s) => s[0]), 9, 26);
+    if (!within(t, 59.7, 63.9)) return; const X = 1256, up = kf(t, [[59.75, 720], [60.1, 0, "out"], [63.1, 0], [63.7, 760, "in"]]), J = kick(t, SG.map((s) => s[0]), 9, 26);
     clipRail(() => at(X, rail(X) + up, { r: 0.015 * J }, () => { const p = S("pole", () => poly([[-13, 6], [-11, -628], [12, -630], [14, 6]])); ink(p, { w: 18, col: C.bone }); shape(p, { f: C.ink, slip: 0, w: 6, o: [0, 1], fo: [0, 0.01], loose: 0 }); ink(line(-4, -10, -3, -610), { w: 3.5, col: C.bone }); }));
     SG.forEach(([b, y, d, k]) => { if (t < b) return; const go = 62.4 + k * 0.17, f = t > go ? E.in(prog(t, go, go + 0.62)) : 0, wind = t > go - 0.2 && t < go + 0.1 ? Math.sin(prog(t, go - 0.2, go + 0.1) * Math.PI) * -30 : 0; if (f >= 1) return; const g = E.el(prog(t, b, b + 0.55)); at(X + d * (54 + wind + f * 1500), y + up * 0.2, { s: 0.98, sx: d * g, sy: 1, r: d * (0.06 * (k % 2 ? -1 : 1)) + 0.3 * kick(t, [b], 6, 17) }, () => Rg.board(k)); if (f > 0) for (let i = 0; i < 3; i++) ink(line(X + d * (f * 1500 - 120 - i * 20), y - 24 + i * 24, X + d * (f * 1500 - 330 + i * 30), y - 24 + i * 24), { w: 8, seed: i, col: i % 2 ? C.bone : C.ink }); burst(X + d * 40, y, t, b, 9, 30, 90, 26, C.ink, 7, 0.3); });
   }
@@ -257,7 +264,7 @@ ash(t);
     G.ctx = ctx; G.k = 1; G.r = 1; G.u = 0; G.t = t; G.boil = Math.floor(time * 8 + 1e-4);
     ctx.clearRect(0, 0, 1920, 1080);
     if (layer === "front") { if (within(t, 33.2, 42.2)) vine(vineF(), prog(t, 33.2, 34.1), vinesOut(t), 12, 5, t); notes(t, "front"); sparks(t, "front"); gapEmbers(t); }
-    else { scNight(t); rays(t); scBreak(t); notes(t, "back"); scLine(t); scPhone(t); scStorm(t); scQuestion(t); scMask(t); scPortrait(t); scFire(t); scTower(t); scTape(t); sparks(t, "back"); scSigns(t); scLamp(t); }
+    else { scNight(t); rays(t); scBreak(t); notes(t, "back"); scLine(t); scPhone(t); scStorm(t); scQuestion(t); scMask(t); scPortrait(t); scFire(t); if (t < 50.35) sparks(t, "back"); scTower(t); scTape(t); if (t >= 50.35) sparks(t, "back"); scSigns(t); scLamp(t); }
     I.grain(ctx);
   }
   window.Story = { drawLayer };
