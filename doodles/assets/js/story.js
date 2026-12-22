@@ -139,14 +139,13 @@
 
   /* ---------- 41.6-50  the tower, the bell, the burning ---------- */
   const TX = 1262;
-  const bellAng = (t) => { const b = beat(t); return 0.52 * Math.cos(Math.PI * (b.i + b.p)) * kf(t, [[42.2, 0], [42.9, 1], [48.6, 1]]); };
+  const bellAng = (t) => { const b = beat(t); return 0.52 * Math.cos(Math.PI * (b.i + b.p)) * kf(t, [[42.2, 0], [42.9, 1], [50.4, 1]]); };
   function scTower(t) {
-    if (!within(t, 41.4, 50.2)) return;
-    const y = kf(t, [[41.5, 760], [42.45, 0, "back"], [47.9, 0], [48.1, -16, "out"], [50.1, 780, "in"]]), a = bellAng(t), lean = t > 48 ? (t - 48) * 0.035 : a * 0.03;
+    if (!within(t, 41.4, 50.35)) return;
+    const y = kf(t, [[41.5, 760], [42.45, 0, "back"], [49.45, 0], [49.62, 14, "out"], [50.3, -780, "in"]]), a = bellAng(t), lean = a * 0.03;
     /* rings go out on every stroke, one side then the other */
-    for (let i = 0; i < B.length; i++) { const b0 = B[i]; if (b0 < 42.4 || b0 > 47.9 || t < b0 || t > b0 + 1.2) continue; const p = (t - b0) / 1.2; for (let k = 0; k < 2; k++) { const r = 130 + 330 * E.out(clamp(p * 1.05 - k * 0.09)); if (p * 1.05 - k * 0.09 <= 0) continue; for (const s of [-1, 1]) { const arc = fnPath((u) => { const an = (u - 0.5) * 1.5; return [TX + s * Math.cos(an) * r, 408 + y - 60 + Math.sin(an) * r]; }, 50); ink(arc, { w: (k ? 7 : 13) * (1 - p * 0.5), col: i % 2 ? C.ember : C.ink, vis: [0.5 * E.in(p), 1 - 0.5 * E.in(p)], seed: i + k, taper: 0.8 }); } } }
-    clipRail(() => at(TX, rail(TX) + y, { s: 0.93, r: lean }, () => { reveal(prog(t, 41.5, 42.5), 0, () => Rg.tower(a)); if (t > 46.85) for (let i = 0; i < 7; i++) { const g = pop(t, 46.9 + i * 0.16, 1e9, 0.5); if (g) at([-70, 60, 0, -110, 112, -34, 34][i], [-150, -150, -146, -405, -405, -500, -560][i], { s: g * (0.95 + 0.35 * hash(i)) }, () => Rg.flame(i)); } }));
-    /* the stroke that throws sparks */
+    for (let i = 0; i < B.length; i++) { const b0 = B[i]; if (b0 < 42.4 || b0 > 49 || t < b0 || t > b0 + 1.2) continue; const p = (t - b0) / 1.2; for (let k = 0; k < 2; k++) { const r = 130 + 330 * E.out(clamp(p * 1.05 - k * 0.09)); if (p * 1.05 - k * 0.09 <= 0) continue; for (const s of [-1, 1]) { const arc = fnPath((u) => { const an = (u - 0.5) * 1.5; return [TX + s * Math.cos(an) * r, 408 + y - 60 + Math.sin(an) * r]; }, 50); ink(arc, { w: (k ? 7 : 13) * (1 - p * 0.5), col: i % 2 ? C.ember : C.ink, vis: [0.5 * E.in(p), 1 - 0.5 * E.in(p)], seed: i + k, taper: 0.8 }); } } }
+    clipRail(() => at(TX, rail(TX) + y, { s: 0.93, r: lean }, () => { reveal(prog(t, 41.5, 42.5), 0, () => Rg.tower(a)); }));    /* the stroke that throws sparks */
     for (const b0 of [45.883, 46.37, 46.881]) { burst(TX + 66 * (b0 === 46.37 ? -1 : 1), 440, t, b0, 13, 10, 90, 46, C.ember, 10, 0.4); }
   }
   /* sparks: from the strike down to the edge of the wall */
@@ -154,6 +153,7 @@
     if (layer === "back" && within(t, 45.8, 48.6)) for (let i = 0; i < 34; i++) { const t0 = [45.883, 46.37, 46.881][i % 3] + hash(i) * 0.06, d = t - t0; if (d < 0 || d > 1.0) continue; const vx = (hash(i * 5) - 0.5) * 620, x = (d0) => TX + vx * d0, y = (d0) => 440 - (120 + 260 * hash(i + 4)) * d0 + 900 * d0 * d0; clipRail(() => ink(line(x(d - 0.05), y(d - 0.05), x(d), y(d)), { w: 11, col: i % 3 ? C.ember : C.mustard, seed: i })); }
     if (within(t, 47.2, 61.5)) { const n = layer === "back" ? 26 : 10, k0 = kf(t, [[47.2, 0], [48.5, 1], [51, 1], [52.5, 0.25], [58, 0.3], [59, 1], [61.3, 0]]); for (let i = 0; i < n; i++) { if (i / n > k0) continue; const per = 1.7 + hash(i), p = ((t + hash(i * 3) * 9) / per) % 1, x0 = layer === "back" ? 1095 + hash(i * 7) * 640 : 915 + hash(i * 7) * 160, y0 = layer === "back" ? 660 : 1080, x = x0 + 40 * Math.sin(p * 7 + i), y = y0 - p * (layer === "back" ? 640 : 400); if (layer === "front" && x > 1090) continue; at(x, y, { s: (1 - p) * (0.6 + hash(i)), r: p * 9 + i }, () => { dot(0, 0, 11, 7, C.ink); dot(0, 0, 7.5, 4.5, i % 3 ? C.ember : C.mustard); }); } }
   }
+  const FOOT = [1092, 1118, 1436, 1484, 1530, 1580, 1632, 1690]; /* either side of the tower, never on it */
   function scFire(t) { /* along the foot of the wall, up its edge, along the top */
     const lev = kf(t, [[47.2, 0], [48.6, 1], [50.4, 1], [51.4, 0.42], [57.8, 0.42], [58.4, 0.95], [59.6, 0.95], [60.5, 0]]); if (!within(t, 47.2, 60.6) || lev <= 0) return;
     const run = E.sine(prog(t, 47.3, 48.5)), climb = E.sine(prog(t, 48.2, 49.9)) * (1 - E.io(prog(t, 50.4, 51.6)));
@@ -163,7 +163,7 @@
         [[C.ember, 1, 118], [C.mustard, 0.62, 66], [C.bone, 0.3, 30]].forEach(([col, w, reach], z) => { const pts = [[1062, base, 1], [1078, base - H * 0.5], [1082 + 10 * noise(b, 3), base - H * (1 - z * 0.12), 1]];
           for (let i = 0; i < n; i++) { const u = 1 - i / n, y = base - H * (1 - z * 0.14) * u, taper = 0.35 + 0.65 * (1 - u), l = reach * taper * (0.7 + 0.7 * hash(i * 7 + (b % 4) * 3)); if (i) pts.push([1090 + l, y - 34 - 30 * hash(i + (b % 5)), 1]); pts.push([1090 + l * 0.72 * w, y + H / n * 0.42], [1092 + l * 0.2, y + H / n * 0.72]); }
           pts.push([1100 + reach, base, 1]); const p = sp(pts, true); fill(p, col, { o: [0, 1], slip: z ? 0.3 : 0.8 }); if (!z) { hatch(p, { col: C.ink, cov: 0.3, gap: 12, o: [0, 1], dir: [-1, 0.2] }); ink(p, { w: 9, seed: 4 }); } }); }
-      for (let i = 7; i >= 0; i--) { const q = i / 7; if (q > run) continue; at(1100 + q * 250, 684 - q * 8, { s: E.el(clamp((run - q) * 4 + 0.05)) * lev * 1.25 * (0.8 + 0.7 * hash(i + 2)) }, () => Rg.flame(i)); }
+      for (let i = 7; i >= 0; i--) { const q = i / 7, fx = FOOT[i]; if (q > run) continue; at(fx, rail(fx) + 14, { s: E.el(clamp((run - q) * 4 + 0.05)) * lev * 1.25 * (0.8 + 0.7 * hash(i + 2)) }, () => Rg.flame(i)); }
     }, -1);
   }
 
@@ -257,7 +257,7 @@ ash(t);
     G.ctx = ctx; G.k = 1; G.r = 1; G.u = 0; G.t = t; G.boil = Math.floor(time * 8 + 1e-4);
     ctx.clearRect(0, 0, 1920, 1080);
     if (layer === "front") { if (within(t, 33.2, 42.2)) vine(vineF(), prog(t, 33.2, 34.1), vinesOut(t), 12, 5, t); notes(t, "front"); sparks(t, "front"); gapEmbers(t); }
-    else { scNight(t); rays(t); scBreak(t); notes(t, "back"); scLine(t); scPhone(t); scStorm(t); scQuestion(t); scMask(t); scPortrait(t); scTower(t); scFire(t); scTape(t); sparks(t, "back"); scSigns(t); scLamp(t); }
+    else { scNight(t); rays(t); scBreak(t); notes(t, "back"); scLine(t); scPhone(t); scStorm(t); scQuestion(t); scMask(t); scPortrait(t); scFire(t); scTower(t); scTape(t); sparks(t, "back"); scSigns(t); scLamp(t); }
     I.grain(ctx);
   }
   window.Story = { drawLayer };
