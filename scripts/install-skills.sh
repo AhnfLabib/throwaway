@@ -15,3 +15,8 @@ grab heygen-com/hyperframes 368cc09054650d2027cf3bfdf539c83ce23a1fa2 hyperframes
 grab remotion-dev/skills 2d814248b8204fd4ee081ec67a8d334f020a3b88 remotion-best-practices
 grab greensock/gsap-skills aed9cfd3277740755f6bfc1155c7aa645403b760 gsap-core gsap-timeline gsap-plugins
 grab anthropics/skills c82f95bc9d46711013adb11f692bcd915f559ce0 canvas-design algorithmic-art
+# video-use is a single skill at the root of its repo. Transcription (ElevenLabs) is optional and not set up here.
+vu="$tmp/video-use"; git init -q "$vu"
+git -C "$vu" fetch -q --depth 1 https://github.com/browser-use/video-use 43cfc566833548093455c9d4a46bd69913b7e552
+git -C "$vu" checkout -q FETCH_HEAD
+rm -rf "${dest:?}/video-use" "$vu/.git"; cp -R "$vu" "$dest/video-use"; echo "installed video-use (browser-use/video-use)"
