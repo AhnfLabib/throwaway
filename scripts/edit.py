@@ -61,7 +61,7 @@ PRE = {"cam": (1.34, .985, 1.0, .84, .97), "00": (1.35, 1.0, 1.0, .85, 1.0), "03
  "10": (1.3, .98, 1.08, .8, 1.05), "12": (1.15, 1.0, 1.0, .85, 1.0), "14": (.88, 1.02, .98, .8, 1.0), "16": (1.15, 1.0, 1.0, .8, 1.0), "18": (1.0, 1.0, 1.05, .75, 1.0),
  "20": (.95, .94, 1.0, .7, 1.0), "25": (.8, 1.0, 1.03, .7, 1.08), "28": (.92, 1.0, 1.08, .8, 1.08), "29": (.9, 1.04, .88, .6, 1.0), "33": (1.05, 1.03, .95, .8, 1.0),
  "34": (1.15, 1.0, 1.0, .75, 1.0), "37": (.78, .98, 1.08, .62, 1.0), "40": (1.45, 1.02, 1.0, .85, 1.1), "44": (1.15, 1.0, .98, .75, 1.0)}
-AN = {"W": (.5, .42), "S": (.0, .18), "G": (1.0, .40), "R": (1.0, .0)}
+AN = {"W": (.9, .42), "S": (.0, .18), "G": (1.0, .40), "R": (1.0, .0)}
 fr = lambda t: int(round(t * FPS)); smooth = lambda x: x * x * (3 - 2 * x)
 
 def look(c, key):
@@ -110,8 +110,9 @@ def frames(work, i, W, H, draw=True, only=None):
                 if len(ys):
                     s = slice(max(0, ys[0] - 4), ys[-1] + 5); q = K[s].astype(np.float32); al = q[..., 3:] / 255; pm = cv2.GaussianBlur(np.dstack([q[..., :3] * al, al]), (0, 0), .7 * H / 1080)
                     al = pm[..., 3:]; ink = pm[..., :3] / np.maximum(al, 1e-3) * .88 + 22; al = al * .93 * (1 - mt[s][..., None]); F[s] = F[s] * (1 - al) + ink * tex[s] * al
-            # power window: hold the background down a little so the two players lead the frame
-            w = cv2.resize(cv2.GaussianBlur(cv2.resize(mt, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), 5 * H / 1080), (W, H)); w = np.maximum(w, mt)[..., None]; side = 1 + .22 * smooth(np.clip((np.arange(W) / W - .55) / .25, 0, 1))[None, :, None]; F = np.clip(F * (.80 + .20 * w * side + .80 * w * (side - 1)), 0, 255).astype(np.uint8)
+            # power window on the exact matte (no soft spill, so no glow on the wall): trees down, wall slightly down, right-hand player up
+            x = np.arange(W, dtype=np.float32) / W; side = smooth(np.clip((x - .5) / .2, 0, 1))[None, :, None]; w = cv2.GaussianBlur(mt, (0, 0), .8 * H / 1080)[..., None]
+            F = np.clip(F * ((.82 + .10 * side) * (1 - w) + (1 + .16 * side) * w), 0, 255).astype(np.uint8)
             e = smooth((j + off) / max(1, n - 1)); yield warp(F, o[0] + (o[1] - o[0]) * e, *AN[kind], W, H)
     else:
         p, f = reader(f"{work}/clips/{kind}.mp4", o[0] + off, cnt, "rgb24", 3, W, H, cam=False); ps = [p]   # one clip frame per output frame: always smooth
@@ -122,7 +123,7 @@ def finish(H, i):
     a, b, kind, _ = SHOTS[i]; key = "cam" if kind in AN else kind; s = H / 1080
     fade = ("fade=t=in:st=0:d=0.9," if i == 0 else "") + ("fade=t=out:st=3.35:d=0.75," if i == len(SHOTS) - 1 else "")
     sharp = f"unsharp=5:5:0.45:5:5:0," if kind in AN else ""
-    return f"lut3d=/tmp/luts/{key}.cube:interp=tetrahedral,format=gbrp,split[a][b];[b]scale={H*16//9//4}:{H//4},lutrgb=r='max(val-185,0)*2.2':g='max(val-190,0)*0.9':b='max(val-195,0)*0.5',gblur=sigma={9*s:.1f},scale={H*16//9}:{H}[h];[a][h]blend=all_mode=screen:all_opacity=0.35,vignette=angle=PI/7:eval=init,{sharp}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,noise=c0s=7:c0f=t,{fade}format=yuv420p"
+    return f"lut3d=/tmp/luts/{key}.cube:interp=tetrahedral,format=gbrp,split[a][b];[b]scale={H*16//9//4}:{H//4},lutrgb=r='max(val-185,0)*2.2':g='max(val-190,0)*0.9':b='max(val-195,0)*0.5',gblur=sigma={9*s:.1f},scale={H*16//9}:{H}[h];[a][h]blend=all_mode=screen:all_opacity=0.35,vignette=angle=PI/7:eval=init,{sharp}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,noise=c0s=5:c0f=t,{fade}format=yuv420p"
 
 if __name__ == "__main__":
     work, cmd = sys.argv[1:3]; os.makedirs("/tmp/luts", exist_ok=True)
@@ -143,7 +144,7 @@ if __name__ == "__main__":
         I, N = map(int, sys.argv[3].split("/")); od = sys.argv[4]; H = int(sys.argv[5]); W = H * 16 // 9; draw = "--no-drawings" not in sys.argv
         for i in sorted(range(len(SHOTS)), key=lambda i: SHOTS[i][0] - SHOTS[i][1])[I::N]:
             if not draw and (SHOTS[i][2] not in AN or not any(SHOTS[i][0] >= p and SHOTS[i][1] <= q for p, q in DRAW)): continue
-            q = ["-preset", "medium", "-crf", "18"] if H >= 1080 else ["-preset", "veryfast", "-crf", "22"]
+            q = ["-preset", "medium", "-crf", "19", "-maxrate", "11M", "-bufsize", "16M"] if H >= 1080 else ["-preset", "veryfast", "-crf", "22"]
             e = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-filter_complex", finish(H, i), "-c:v", "libx264", "-threads", "2", *q, "-g", "60", "-bf", "2", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-video_track_timescale", "15360", f"{od}/{i:02d}.mp4"], stdin=subprocess.PIPE)
             for F in frames(work, i, W, H, draw): e.stdin.write(F.tobytes())
             e.stdin.close()
