@@ -4,3 +4,4 @@ node_modules/
 *.mov
 *.wav
 .hyperframes/
+__pycache__/
